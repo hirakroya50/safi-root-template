@@ -44,6 +44,7 @@ function serveExamples(): Plugin {
           return
         }
         res.setHeader('Content-Type', 'application/json')
+        res.setHeader('Cache-Control', 'no-store')
         fs.createReadStream(file).pipe(res)
       })
     },
@@ -198,6 +199,14 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: [react(), serveExamples(), bundleExamples(), lotusChat(env)],
     base: './',
+    server: {
+      port: 5173,
+      strictPort: true,
+    },
+    preview: {
+      port: 5173,
+      strictPort: true,
+    },
     build: {
       outDir: 'dist',
       sourcemap: true,

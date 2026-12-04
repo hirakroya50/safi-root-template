@@ -1,3 +1,4 @@
+examples/inst-*.json
 node_modules/
 docs
 dist
