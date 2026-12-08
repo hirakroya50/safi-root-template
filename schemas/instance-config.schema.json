@@ -26,17 +26,22 @@
     "palette": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["primary", "background"],
+      "required": ["primary", "secondary", "tertiary"],
       "properties": {
         "primary": {
           "type": "string",
           "format": "color",
-          "description": "Primary brand color (hex, rgb, or named color)"
+          "description": "Main page background and base surface tone (hex, rgb, or named color such as lavender, pink, green, red)"
         },
-        "background": {
+        "secondary": {
           "type": "string",
           "format": "color",
-          "description": "Page background color"
+          "description": "Accent color for buttons, links, highlights, and brand marks"
+        },
+        "tertiary": {
+          "type": "string",
+          "format": "color",
+          "description": "Primary body text color on the page background; pick a shade that contrasts with primary"
         }
       }
     },

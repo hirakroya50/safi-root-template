@@ -3,15 +3,25 @@
   "displayName": "Fieldnote Studio",
   "subtitle": "Bookkeeping for independent shops",
   "palette": {
-    "primary": "#0D9488",
-    "background": "#F2FFFC"
+    "primary": "#F2FFFC",
+    "secondary": "#0D9488",
+    "tertiary": "#2a241c"
   },
   "intro": "Monthly books, calm reporting, and a person who already knows how a small shop actually runs.",
   "about": "Fieldnote Studio keeps the books for cafes, markets, and one-person practices. The work is close, recurring, and explained in plain language.",
   "navigation": [
-    { "label": "Services", "href": "#offerings" },
-    { "label": "The practice", "href": "#about" },
-    { "label": "Contact", "href": "#contact" }
+    {
+      "label": "Services",
+      "href": "#offerings"
+    },
+    {
+      "label": "The practice",
+      "href": "#about"
+    },
+    {
+      "label": "Contact",
+      "href": "#contact"
+    }
   ],
   "sections": {
     "offerings": "Services",
@@ -19,9 +29,18 @@
     "contact": "Contact"
   },
   "highlights": [
-    { "label": "Clients", "value": "Shops and solos" },
-    { "label": "Cadence", "value": "Monthly" },
-    { "label": "Based", "value": "Remote" }
+    {
+      "label": "Clients",
+      "value": "Shops and solos"
+    },
+    {
+      "label": "Cadence",
+      "value": "Monthly"
+    },
+    {
+      "label": "Based",
+      "value": "Remote"
+    }
   ],
   "offerings": [
     {
@@ -46,8 +65,18 @@
     }
   ],
   "contact": [
-    { "label": "Email", "value": "hello@fieldnote.example", "href": "mailto:hello@fieldnote.example" },
-    { "label": "Hours", "value": "Weekdays, 9am–4pm" }
+    {
+      "label": "Email",
+      "value": "hello@fieldnote.example",
+      "href": "mailto:hello@fieldnote.example"
+    },
+    {
+      "label": "Hours",
+      "value": "Weekdays, 9am–4pm"
+    }
   ],
-  "primaryAction": { "label": "Book a conversation", "href": "#contact" }
+  "primaryAction": {
+    "label": "Book a conversation",
+    "href": "#contact"
+  }
 }

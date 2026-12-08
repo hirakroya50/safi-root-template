@@ -1,16 +1,13 @@
 import React, { useEffect, useId, useRef, useState } from 'react'
+import { registerViaServer } from '../auth/register'
 import { supabase } from '../supabase/client'
 import { useAuth, type AuthMode } from './AuthProvider'
 
 function explain(message: string): string {
   if (/invalid login credentials/i.test(message)) return 'Email or password is incorrect.'
-  if (/already registered|already been registered/i.test(message)) {
+  if (/already registered|already been registered|already exists/i.test(message)) {
     return 'An account with that email already exists. Log in instead.'
   }
-  if (/email rate limit|over_email_send_rate_limit/i.test(message)) {
-    return 'Supabase paused confirmation emails after too many signups. Wait about an hour, then try again. If this email is already registered, use Log in.'
-  }
-  if (/email not confirmed/i.test(message)) return 'Confirm your email, then log in.'
   if (/relation .* does not exist|schema cache/i.test(message)) {
     return `${message} Run template/supabase/schema.sql in the Supabase SQL editor, then refresh.`
   }
@@ -115,37 +112,27 @@ export const AuthDialog: React.FC = () => {
     }
     setPending('sign-up')
     setError('')
-    const { data, error: signUpError } = await supabase.auth.signUp({
+    const registered = await registerViaServer({
       email: email.trim(),
       password,
-      options: { data: { name: name.trim(), phone: phone.trim() } },
+      userMetadata: { name: name.trim(), phone: phone.trim() },
     })
-    if (signUpError && /email rate limit|over_email_send_rate_limit/i.test(`${signUpError.message} ${signUpError.code ?? ''}`)) {
-      const existing = await supabase.auth.signInWithPassword({ email: email.trim(), password })
+    if (!registered.ok) {
       setPending(null)
-      if (!existing.error && existing.data.session) {
-        pushToast('success', 'Signed in to the account that was already created.')
-        closeAuth()
-        return
-      }
-      fail(explain(signUpError.message))
+      fail(explain(registered.error))
       return
     }
+    const { error: signInError } = await supabase.auth.signInWithPassword({
+      email: email.trim(),
+      password,
+    })
     setPending(null)
-    if (signUpError) {
-      fail(explain(signUpError.message))
+    if (signInError) {
+      fail(explain(signInError.message))
       return
     }
-    if (data.session) {
-      pushToast('success', 'Account created. The first account in an empty project is the admin.')
-      closeAuth()
-      return
-    }
-    const message = 'Account created. Confirm the email, then log in.'
-    setError('')
-    pushToast('success', message)
-    setPassword('')
-    openAuth('sign-in')
+    pushToast('success', 'Account created. The first account in an empty project is the admin.')
+    closeAuth()
   }
 
   const switchMode = (next: AuthMode) => {

@@ -3,15 +3,25 @@
   "displayName": "Greenmarket",
   "subtitle": "Groceries for the week",
   "palette": {
-    "primary": "#16A34A",
-    "background": "#F3FFF6"
+    "primary": "#F3FFF6",
+    "secondary": "#16A34A",
+    "tertiary": "#2a241c"
   },
   "intro": "A compact market for produce, pantry staples, and the few things you would rather not hunt for.",
   "about": "Greenmarket is one room and a back cooler. We stock what we would cook with ourselves and skip the aisles that only add noise.",
   "navigation": [
-    { "label": "Aisles", "href": "#offerings" },
-    { "label": "The market", "href": "#about" },
-    { "label": "Find us", "href": "#contact" }
+    {
+      "label": "Aisles",
+      "href": "#offerings"
+    },
+    {
+      "label": "The market",
+      "href": "#about"
+    },
+    {
+      "label": "Find us",
+      "href": "#contact"
+    }
   ],
   "sections": {
     "offerings": "Aisles",
@@ -19,9 +29,18 @@
     "contact": "Find us"
   },
   "highlights": [
-    { "label": "Open", "value": "8am–8pm" },
-    { "label": "Delivery", "value": "Same day" },
-    { "label": "Growers", "value": "Local first" }
+    {
+      "label": "Open",
+      "value": "8am–8pm"
+    },
+    {
+      "label": "Delivery",
+      "value": "Same day"
+    },
+    {
+      "label": "Growers",
+      "value": "Local first"
+    }
   ],
   "offerings": [
     {
@@ -46,9 +65,22 @@
     }
   ],
   "contact": [
-    { "label": "Address", "value": "90 Cedar Avenue" },
-    { "label": "Hours", "value": "Daily, 8am–8pm" },
-    { "label": "Orders", "value": "hello@greenmarket.example", "href": "mailto:hello@greenmarket.example" }
+    {
+      "label": "Address",
+      "value": "90 Cedar Avenue"
+    },
+    {
+      "label": "Hours",
+      "value": "Daily, 8am–8pm"
+    },
+    {
+      "label": "Orders",
+      "value": "hello@greenmarket.example",
+      "href": "mailto:hello@greenmarket.example"
+    }
   ],
-  "primaryAction": { "label": "See today’s aisles", "href": "#offerings" }
+  "primaryAction": {
+    "label": "See today’s aisles",
+    "href": "#offerings"
+  }
 }

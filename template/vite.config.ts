@@ -8,6 +8,7 @@ import react from '@vitejs/plugin-react'
 
 const templateRoot = path.dirname(fileURLToPath(import.meta.url))
 import { defaultConfig, normalizeConfig, type InstanceConfig } from './src/config.ts'
+import { createAuthSignupHandler } from './src/server/auth-signup.ts'
 import { createChatService, type ChatService } from './src/server/chat.ts'
 import { createOpenRouterModel } from './src/server/llm.ts'
 
@@ -194,10 +195,33 @@ function lotusChat(env: Record<string, string>): Plugin {
   }
 }
 
+function authSignup(env: Record<string, string>): Plugin {
+  const handle = createAuthSignupHandler(env)
+  const attach: Plugin['configureServer'] = (server) => {
+    server.middlewares.use(async (req, res, next) => {
+      const pathname = (req.url ?? '').split('?')[0]
+      if (pathname !== '/api/auth/signup') {
+        next()
+        return
+      }
+      try {
+        await handle(req, res)
+      } catch {
+        sendJson(res, 503, { error: 'Sign-up is temporarily unavailable.' })
+      }
+    })
+  }
+  return {
+    name: 'auth-signup',
+    configureServer: attach,
+    configurePreviewServer: attach,
+  }
+}
+
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
   return {
-    plugins: [react(), serveExamples(), bundleExamples(), lotusChat(env)],
+    plugins: [react(), serveExamples(), bundleExamples(), lotusChat(env), authSignup(env)],
     base: './',
     server: {
       port: 5173,

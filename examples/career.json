@@ -3,15 +3,25 @@
   "displayName": "Amelia Cho",
   "subtitle": "Independent product designer",
   "palette": {
-    "primary": "#7C3AED",
-    "background": "#F7F4FF"
+    "primary": "#F7F4FF",
+    "secondary": "#7C3AED",
+    "tertiary": "#2a241c"
   },
   "intro": "Clear product surfaces for small teams who need the work to feel considered and ship on time.",
   "about": "Amelia works with one client at a time. Most projects start with the screen people already struggle with, then grow only as far as the product needs.",
   "navigation": [
-    { "label": "Work", "href": "#offerings" },
-    { "label": "About", "href": "#about" },
-    { "label": "Contact", "href": "#contact" }
+    {
+      "label": "Work",
+      "href": "#offerings"
+    },
+    {
+      "label": "About",
+      "href": "#about"
+    },
+    {
+      "label": "Contact",
+      "href": "#contact"
+    }
   ],
   "sections": {
     "offerings": "Selected work",
@@ -19,9 +29,18 @@
     "contact": "Contact"
   },
   "highlights": [
-    { "label": "Practice", "value": "Solo" },
-    { "label": "Focus", "value": "Product UI" },
-    { "label": "Based", "value": "Seattle" }
+    {
+      "label": "Practice",
+      "value": "Solo"
+    },
+    {
+      "label": "Focus",
+      "value": "Product UI"
+    },
+    {
+      "label": "Based",
+      "value": "Seattle"
+    }
   ],
   "offerings": [
     {
@@ -41,8 +60,18 @@
     }
   ],
   "contact": [
-    { "label": "Email", "value": "studio@ameliacho.example", "href": "mailto:studio@ameliacho.example" },
-    { "label": "Location", "value": "Seattle, by appointment" }
+    {
+      "label": "Email",
+      "value": "studio@ameliacho.example",
+      "href": "mailto:studio@ameliacho.example"
+    },
+    {
+      "label": "Location",
+      "value": "Seattle, by appointment"
+    }
   ],
-  "primaryAction": { "label": "Start a project", "href": "#contact" }
+  "primaryAction": {
+    "label": "Start a project",
+    "href": "#contact"
+  }
 }
