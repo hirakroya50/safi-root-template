@@ -1,0 +1,66 @@
+{
+  "schema_version": "1.0.0",
+  "name": "Lotus AI Works website",
+  "business": "lotus-ai-works",
+  "landing": {
+    "headline": "A custom AI service built around your business",
+    "subheadline": "Your customers reach it by email and phone. A named person at Lotus AI Works watches over it and steps in when needed.",
+    "sections": [
+      {
+        "id": "own-cloud",
+        "title": "Your own cloud comes first",
+        "body": "Before anything is built, the customer is onboarded to their own cloud: an AWS account that the customer owns and grants Lotus AI Works access to. The service is built and runs there."
+      },
+      {
+        "id": "four-weeks",
+        "title": "Four weeks from start to running",
+        "body": "Delivery takes four weeks. Week 1 is consulting, when Lotus AI Works learns the business. Weeks 2 and 3 are building. Week 4 is deploying, and the service is running at the end of it."
+      },
+      {
+        "id": "first-consultation",
+        "title": "The first consultation is free",
+        "body": "The first consultation with Lotus AI Works is free."
+      }
+    ],
+    "call_to_action": {
+      "label": "Start your service"
+    }
+  },
+  "order": {
+    "item": {
+      "name": "Start your custom AI service",
+      "description": "A test payment used to prove ordering. The real amount is not yet decided."
+    },
+    "asks": ["name", "email", "business-name", "what-to-handle"],
+    "payment": {
+      "provider": "stripe",
+      "mode": "test",
+      "amount_minor": 100,
+      "currency": "usd"
+    }
+  },
+  "consent": {
+    "provider": "c15t",
+    "ask_before_anything": true,
+    "categories": ["necessary", "analytics"]
+  },
+  "analytics": {
+    "send_to": ["umami", "clickhouse"],
+    "after_consent_only": true
+  },
+  "performance": {
+    "min_mobile_score": 95
+  },
+  "branding": {
+    "palette": {
+      "primary": "#F3EDE4",
+      "secondary": "#5B3DF5",
+      "tertiary": "#241B3A"
+    },
+    "typography": {
+      "fontSans": "Figtree",
+      "fontDisplay": "Sora",
+      "radius": "28px"
+    }
+  }
+}

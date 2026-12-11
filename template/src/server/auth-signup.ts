@@ -7,6 +7,9 @@ function explainSignupError(message: string): string {
   if (/already registered|already been registered|duplicate/i.test(message)) {
     return 'An account with that email already exists. Log in instead.'
   }
+  if (/fetch failed|enotfound|network/i.test(message)) {
+    return 'Could not reach Supabase. Check VITE_SUPABASE_URL in the template .env and restart the dev server.'
+  }
   return message
 }
 

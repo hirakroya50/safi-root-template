@@ -174,7 +174,7 @@ export const ShopDesk: React.FC = () => {
   if (configured && !session) return null
 
   return (
-    <section className="safi-desk" id="desk" aria-labelledby="desk-title">
+    <section className="safi-desk" id="account" aria-labelledby="desk-title">
       <h2 id="desk-title">Account</h2>
       {!configured ? (
         <p className="safi-empty">

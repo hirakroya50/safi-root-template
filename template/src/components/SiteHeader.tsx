@@ -24,9 +24,9 @@ export const SiteHeader: React.FC = () => {
     <header className="safi-header">
       <a className="safi-brand" href="#top" data-safi-id={config.appId}>
         <span className="safi-monogram" aria-hidden="true">
-          {monogram(config.displayName)}
+          {monogram(config.brandName || config.displayName)}
         </span>
-        <span className="safi-wordmark">{config.displayName}</span>
+        <span className="safi-wordmark">{config.brandName || config.displayName}</span>
       </a>
       <nav className="safi-nav" aria-label="Primary">
         {config.navigation.map((item) => (

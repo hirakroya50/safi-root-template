@@ -8,13 +8,13 @@
 -- orders plus order_items store each purchase. A separate line table
 -- keeps quantity and the price at the time of the order.
 --
--- Roles: admin, manager, member.
--- The first account created becomes admin. Later accounts are members.
--- An admin can change roles in the profiles table.
+-- Roles: owner, manager, customer.
+-- The first account created becomes owner. Later accounts are customers.
+-- An owner can change roles in the profiles table.
 
 create table if not exists public.profiles (
   id uuid primary key references auth.users (id) on delete cascade,
-  role text not null default 'member' check (role in ('admin', 'manager', 'member')),
+  role text not null default 'customer' check (role in ('owner', 'manager', 'customer')),
   name text not null default '',
   email text not null default '',
   phone text not null default '',
@@ -73,11 +73,11 @@ language plpgsql
 security definer
 set search_path = public
 as $$
-declare
-  assigned text := 'member';
+  declare
+  assigned text := 'customer';
 begin
   if not exists (select 1 from public.profiles) then
-    assigned := 'admin';
+    assigned := 'owner';
   end if;
 
   insert into public.profiles (id, role, name, email, phone)
@@ -135,7 +135,7 @@ grant select, insert on public.order_items to authenticated;
 drop policy if exists "read own profile" on public.profiles;
 create policy "read own profile" on public.profiles
   for select to authenticated
-  using (id = auth.uid() or public.current_role() in ('admin', 'manager'));
+  using (id = auth.uid() or public.current_role() in ('owner', 'manager'));
 
 drop policy if exists "update own profile" on public.profiles;
 create policy "update own profile" on public.profiles
@@ -146,8 +146,8 @@ create policy "update own profile" on public.profiles
 drop policy if exists "admin updates any profile" on public.profiles;
 create policy "admin updates any profile" on public.profiles
   for update to authenticated
-  using (public.current_role() = 'admin')
-  with check (public.current_role() = 'admin');
+  using (public.current_role() = 'owner')
+  with check (public.current_role() = 'owner');
 
 drop policy if exists "anyone reads products" on public.products;
 create policy "anyone reads products" on public.products
@@ -157,23 +157,23 @@ create policy "anyone reads products" on public.products
 drop policy if exists "managers write products" on public.products;
 create policy "managers write products" on public.products
   for insert to authenticated
-  with check (public.current_role() in ('admin', 'manager') and user_id = auth.uid());
+  with check (public.current_role() in ('owner', 'manager') and user_id = auth.uid());
 
 drop policy if exists "managers update products" on public.products;
 create policy "managers update products" on public.products
   for update to authenticated
-  using (public.current_role() in ('admin', 'manager'))
-  with check (public.current_role() in ('admin', 'manager'));
+  using (public.current_role() in ('owner', 'manager'))
+  with check (public.current_role() in ('owner', 'manager'));
 
 drop policy if exists "managers delete products" on public.products;
 create policy "managers delete products" on public.products
   for delete to authenticated
-  using (public.current_role() in ('admin', 'manager'));
+  using (public.current_role() in ('owner', 'manager'));
 
 drop policy if exists "read related orders" on public.orders;
 create policy "read related orders" on public.orders
   for select to authenticated
-  using (user_id = auth.uid() or public.current_role() in ('admin', 'manager'));
+  using (user_id = auth.uid() or public.current_role() in ('owner', 'manager'));
 
 drop policy if exists "place own order" on public.orders;
 create policy "place own order" on public.orders
@@ -183,8 +183,8 @@ create policy "place own order" on public.orders
 drop policy if exists "managers update orders" on public.orders;
 create policy "managers update orders" on public.orders
   for update to authenticated
-  using (public.current_role() in ('admin', 'manager'))
-  with check (public.current_role() in ('admin', 'manager'));
+  using (public.current_role() in ('owner', 'manager'))
+  with check (public.current_role() in ('owner', 'manager'));
 
 drop policy if exists "read related order items" on public.order_items;
 create policy "read related order items" on public.order_items
@@ -193,7 +193,7 @@ create policy "read related order items" on public.order_items
     exists (
       select 1 from public.orders
       where orders.id = order_items.order_id
-        and (orders.user_id = auth.uid() or public.current_role() in ('admin', 'manager'))
+        and (orders.user_id = auth.uid() or public.current_role() in ('owner', 'manager'))
     )
   );
 

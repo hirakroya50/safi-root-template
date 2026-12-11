@@ -11,7 +11,7 @@ export interface Palette {
 
 export interface NavLink {
   label: string
-  href: '#top' | '#offerings' | '#about' | '#contact'
+  href: '#top' | '#offerings' | '#about' | '#contact' | '#shop' | '#analytics'
 }
 
 export interface Highlight {
@@ -31,11 +31,30 @@ export interface ContactItem {
   href?: string
 }
 
+export interface SiteOrderConfig {
+  item: { name: string; description: string }
+  asks: string[]
+  payment: {
+    provider: 'stripe'
+    mode: 'test' | 'live'
+    amount_minor: number
+    currency: string
+  }
+}
+
+export interface ThemeTokens {
+  radius: string
+  fontSans: string
+  fontDisplay: string
+}
+
 export interface InstanceConfig {
   appId: string
   displayName: string
+  brandName?: string
   subtitle: string
   palette: Palette
+  theme?: ThemeTokens
   intro: string
   about: string
   navigation: NavLink[]
@@ -48,60 +67,82 @@ export interface InstanceConfig {
   offerings: Offering[]
   contact: ContactItem[]
   primaryAction: NavLink
+  siteOrder?: SiteOrderConfig
+  consentRequired?: boolean
+  analyticsEnabled?: boolean
 }
 
-const PAGE_LINKS = ['#top', '#offerings', '#about', '#contact'] as const
+const PAGE_LINKS = ['#top', '#offerings', '#about', '#contact', '#shop', '#analytics'] as const
 const SAFE_HREF =
   /^(#(top|offerings|about|contact)|mailto:[^\s@]+@[^\s@]+\.[^\s@]+|tel:\+?[0-9][0-9().\- ]{2,20})$/
 
+const atelierTheme: ThemeTokens = {
+  radius: '28px',
+  fontSans: 'Figtree',
+  fontDisplay: 'Sora',
+}
+
+const lotusContact: ContactItem[] = [
+  { label: 'Email', value: 'info@lotusaiworks.com', href: 'mailto:info@lotusaiworks.com' },
+  { label: 'Phone', value: '+1 408-465-7878', href: 'tel:+14084657878' },
+  { label: 'Studio', value: 'Los Angeles, CA 90064' },
+]
+
 const sample: InstanceConfig = {
-  appId: 'hearth-and-rye',
-  displayName: 'Hearth & Rye',
-  subtitle: 'Neighborhood coffee bar',
-  palette: { primary: '#FFF6EE', secondary: '#F15A24', tertiary: '#2a241c' },
+  appId: 'lotus-ai-works',
+  brandName: 'Lotus AI Works',
+  displayName: 'A custom AI service built around your business',
+  subtitle:
+    'Your customers reach it by email and phone. A named person at Lotus AI Works watches over it and steps in when needed.',
+  palette: { primary: '#F3EDE4', secondary: '#5B3DF5', tertiary: '#241B3A' },
+  theme: atelierTheme,
   intro:
-    'Espresso roasted in small lots, a short pastry list, and a room quiet enough to stay awhile.',
+    'Your customers reach it by email and phone. A named person at Lotus AI Works watches over it and steps in when needed.',
   about:
-    'Hearth & Rye is a single room on Pine Street. We roast two days a week, bake what we can sell in a morning, and leave the rest of the day unhurried.',
+    'Before anything is built, the customer is onboarded to their own cloud: an AWS account that the customer owns and grants Lotus AI Works access to. The service is built and runs there.',
   navigation: [
-    { label: 'Menu', href: '#offerings' },
-    { label: 'The bar', href: '#about' },
-    { label: 'Visit', href: '#contact' },
+    { label: 'Offer', href: '#offerings' },
+    { label: 'Order', href: '#shop' },
+    { label: 'About', href: '#about' },
+    { label: 'Contact', href: '#contact' },
   ],
-  sections: { offerings: 'Menu', about: 'The bar', contact: 'Visit' },
+  sections: { offerings: 'The offer', about: 'How it runs', contact: 'Contact' },
   highlights: [
-    { label: 'Hours', value: 'Daily, 7–3' },
-    { label: 'Since', value: '2016' },
-    { label: 'Room', value: '32 seats' },
+    { label: 'Own cloud', value: 'Your AWS account' },
+    { label: 'Four weeks', value: 'Start to running' },
+    { label: 'Consult', value: 'The first is free' },
   ],
   offerings: [
     {
-      meta: 'Espresso',
-      title: 'House espresso',
-      detail: 'Chocolate, citrus, and a clean finish. Served as a short or long pull.',
+      meta: 'own-cloud',
+      title: 'Your own cloud comes first',
+      detail:
+        'Before anything is built, the customer is onboarded to their own cloud: an AWS account that the customer owns and grants Lotus AI Works access to. The service is built and runs there.',
     },
     {
-      meta: 'Brew',
-      title: 'Batch filter',
-      detail: 'One coffee on the brew bar each morning, changed when the pot runs out.',
+      meta: 'four-weeks',
+      title: 'Four weeks from start to running',
+      detail:
+        'Delivery takes four weeks. Week 1 is consulting, when Lotus AI Works learns the business. Weeks 2 and 3 are building. Week 4 is deploying, and the service is running at the end of it.',
     },
     {
-      meta: 'Milk',
-      title: 'Oat cortado',
-      detail: 'Equal parts espresso and steamed oat milk, lightly sweet.',
-    },
-    {
-      meta: 'Pastry',
-      title: 'Morning bun',
-      detail: 'Laminated dough, orange sugar, baked before open.',
+      meta: 'first-consultation',
+      title: 'The first consultation is free',
+      detail: 'The first consultation with Lotus AI Works is free.',
     },
   ],
-  contact: [
-    { label: 'Address', value: '418 Pine Street' },
-    { label: 'Hours', value: 'Every day, 7am–3pm' },
-    { label: 'Phone', value: '(206) 555-0148', href: 'tel:+12065550148' },
-  ],
-  primaryAction: { label: 'Plan a visit', href: '#contact' },
+  contact: lotusContact,
+  primaryAction: { label: 'Start your service', href: '#shop' },
+  siteOrder: {
+    item: {
+      name: 'Start your custom AI service',
+      description: 'A test payment used to prove ordering. The real amount is not yet decided.',
+    },
+    asks: ['name', 'email', 'business-name', 'what-to-handle'],
+    payment: { provider: 'stripe', mode: 'test', amount_minor: 100, currency: 'usd' },
+  },
+  consentRequired: true,
+  analyticsEnabled: true,
 }
 
 export const defaultConfig: InstanceConfig = sample
@@ -152,6 +193,27 @@ function defaultTertiaryForBase(base: string): string {
   return luminance(rgb) > 0.55 ? '#2a241c' : '#f3eee6'
 }
 
+function labelFromId(id: string): string {
+  const cleaned = id.replace(/-/g, ' ').trim()
+  if (!cleaned) return 'Fact'
+  return cleaned
+    .slice(0, 24)
+    .replace(/\b\w/g, (letter) => letter.toUpperCase())
+}
+
+function readTheme(branding: Record<string, unknown>): ThemeTokens | undefined {
+  const type = isRecord(branding.typography) ? branding.typography : null
+  if (!type) return undefined
+  const radius = text(type.radius, 8)
+  const fontSans = text(type.fontSans, 40)
+  const fontDisplay = text(type.fontDisplay, 40)
+  return {
+    radius: /^\d+(\.\d+)?(px|rem)$/.test(radius) ? radius : '28px',
+    fontSans: /^[A-Za-z0-9 ]+$/.test(fontSans) ? fontSans : 'Figtree',
+    fontDisplay: /^[A-Za-z0-9 ]+$/.test(fontDisplay) ? fontDisplay : 'Sora',
+  }
+}
+
 function readPalette(palette: Record<string, unknown>): Palette {
   const defaults = defaultConfig.palette
   if (typeof palette.background === 'string' && palette.background.trim()) {
@@ -171,7 +233,92 @@ function readPalette(palette: Record<string, unknown>): Palette {
   }
 }
 
+export function isSiteTemplateDocument(value: unknown): boolean {
+  return isRecord(value) && value.schema_version === '1.0.0' && isRecord(value.landing)
+}
+
+export function normalizeSiteTemplate(value: unknown): InstanceConfig {
+  const raw = isRecord(value) ? value : {}
+  const landing = isRecord(raw.landing) ? raw.landing : {}
+  const branding = isRecord(raw.branding) ? raw.branding : {}
+  const paletteRaw = isRecord(branding.palette) ? branding.palette : {}
+  const businessId = text(raw.business, 64, 'site')
+  const sections = Array.isArray(landing.sections)
+    ? landing.sections.flatMap((item) => {
+        if (!isRecord(item)) return []
+        const title = text(item.title, 60)
+        const detail = text(item.body, 700)
+        const meta = text(item.id, 32)
+        return title && detail ? [{ title, detail, ...(meta ? { meta } : {}) }] : []
+      })
+    : []
+  const cta = isRecord(landing.call_to_action) ? landing.call_to_action : {}
+  const order = isRecord(raw.order) ? raw.order : null
+  const payment = order && isRecord(order.payment) ? order.payment : null
+  const item = order && isRecord(order.item) ? order.item : null
+
+  const theme = readTheme(branding)
+  const knownContact = businessId === 'lotus-ai-works' ? lotusContact : []
+
+  return {
+    appId: businessId,
+    brandName: text(raw.name, 80, 'Lotus AI Works').replace(/ website$/i, ''),
+    displayName: text(landing.headline, 80, text(raw.name, 80, defaultConfig.displayName)),
+    subtitle: text(landing.subheadline, 120, defaultConfig.subtitle),
+    palette: readPalette(
+      paletteRaw.primary
+        ? paletteRaw
+        : ({ ...defaultConfig.palette } as Record<string, unknown>),
+    ),
+    ...(theme ? { theme } : {}),
+    intro: text(landing.subheadline, 280, defaultConfig.intro),
+    about: sections[0]?.detail ?? text(landing.subheadline, 700, defaultConfig.about),
+    navigation: [
+      { label: 'Offer', href: '#offerings' },
+      { label: 'Order', href: '#shop' },
+      { label: 'About', href: '#about' },
+      { label: 'Contact', href: '#contact' },
+    ],
+    sections: { offerings: 'The offer', about: 'How it runs', contact: 'Contact' },
+    highlights: sections.slice(0, 3).map((section) => ({
+      label: labelFromId(section.meta ?? 'Fact'),
+      value: section.title.slice(0, 40),
+    })),
+    offerings: sections,
+    contact: knownContact,
+    primaryAction: {
+      label: text(cta.label, 32, 'Order now'),
+      href: '#shop',
+    },
+    ...(order && item && payment
+      ? {
+          siteOrder: {
+            item: {
+              name: text(item.name, 120, 'Service'),
+              description: text(item.description, 500, ''),
+            },
+            asks: Array.isArray(order.asks)
+              ? order.asks.filter((ask): ask is string => typeof ask === 'string').slice(0, 5)
+              : [],
+            payment: {
+              provider: 'stripe',
+              mode: payment.mode === 'live' ? 'live' : 'test',
+              amount_minor:
+                typeof payment.amount_minor === 'number' ? payment.amount_minor : 100,
+              currency: text(payment.currency, 3, 'usd'),
+            },
+          },
+        }
+      : {}),
+    consentRequired: isRecord(raw.consent) ? raw.consent.ask_before_anything === true : false,
+    analyticsEnabled: isRecord(raw.analytics) ? raw.analytics.after_consent_only === true : false,
+  }
+}
+
 export function normalizeConfig(value: unknown): InstanceConfig {
+  if (isSiteTemplateDocument(value)) {
+    return normalizeSiteTemplate(value)
+  }
   const raw = isRecord(value) ? value : {}
   const palette = isRecord(raw.palette) ? raw.palette : {}
   const sectionRaw = isRecord(raw.sections) ? raw.sections : {}
@@ -310,14 +457,16 @@ function rgba(color: RGB, alpha: number): string {
   return `rgba(${color.r}, ${color.g}, ${color.b}, ${alpha})`
 }
 
-export function themeVars(palette: Palette): CSSProperties {
-  const base = parseColor(palette.primary) ?? { r: 255, g: 246, b: 238 }
-  const accent = parseColor(palette.secondary) ?? { r: 241, g: 90, b: 36 }
-  const text =
+export function themeVars(palette: Palette, theme?: ThemeTokens): CSSProperties {
+  const base = parseColor(palette.primary) ?? { r: 243, g: 237, b: 228 }
+  const accent = parseColor(palette.secondary) ?? { r: 91, g: 61, b: 245 }
+  const ink =
     parseColor(palette.tertiary) ??
-    parseColor(defaultTertiaryForBase(palette.primary)) ?? { r: 42, g: 36, b: 28 }
-  const muted = blendRgb(text, base, 0.45)
-  const onAccent = luminance(accent) > 0.62 ? '#141210' : '#fffaf4'
+    parseColor(defaultTertiaryForBase(palette.primary)) ?? { r: 36, g: 27, b: 58 }
+  const muted = blendRgb(ink, base, 0.42)
+  const onAccent = luminance(accent) > 0.62 ? '#241B3A' : '#FFFDF8'
+  const fontSans = theme?.fontSans ?? 'Figtree'
+  const fontDisplay = theme?.fontDisplay ?? 'Sora'
 
   return {
     '--safi-primary': palette.secondary,
@@ -325,9 +474,12 @@ export function themeVars(palette: Palette): CSSProperties {
     '--safi-on-background': palette.tertiary,
     '--safi-muted': `rgb(${muted.r} ${muted.g} ${muted.b})`,
     '--safi-on-primary': onAccent,
-    '--safi-surface': mix(base, accent, 0.12),
-    '--safi-line': rgba(accent, 0.32),
-    '--safi-tint': rgba(accent, 0.16),
-    '--safi-header': rgba(base, 0.92),
+    '--safi-surface': '#fffdf8',
+    '--safi-line': rgba(accent, 0.22),
+    '--safi-tint': rgba(accent, 0.12),
+    '--safi-header': rgba(base, 0.9),
+    '--safi-radius': theme?.radius ?? '28px',
+    '--safi-sans': `"${fontSans}", "Avenir Next", system-ui, sans-serif`,
+    '--safi-display': `"${fontDisplay}", "Avenir Next", system-ui, sans-serif`,
   } as CSSProperties
 }

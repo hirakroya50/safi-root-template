@@ -4,6 +4,8 @@ import { AuthProvider } from './components/AuthProvider'
 import { BrandingProvider } from './components/BrandingProvider'
 import { ChatPane } from './components/ChatPane'
 import { SiteHeader } from './components/SiteHeader'
+import { ConsentGate } from './components/ConsentGate'
+import { ServiceOrder } from './components/ServiceOrder'
 import { ShopDesk } from './components/ShopDesk'
 import { Workspace } from './components/Workspace'
 import { readConfig, themeVars } from './config'
@@ -12,13 +14,19 @@ const App: React.FC = () => {
   const config = readConfig()
 
   useEffect(() => {
-    document.title = config.displayName
-  }, [config.displayName])
+    document.title = config.brandName || config.displayName
+    const style = themeVars(config.palette, config.theme)
+    const root = document.documentElement
+    for (const [key, value] of Object.entries(style)) {
+      if (typeof value === 'string' && key.startsWith('--')) root.style.setProperty(key, value)
+    }
+  }, [config])
 
   return (
     <BrandingProvider value={config}>
       <AuthProvider>
-      <div className="safi-app" style={themeVars(config.palette)}>
+      <ConsentGate>
+      <div className="safi-app" style={themeVars(config.palette, config.theme)}>
         <a className="safi-skip" href="#offerings">
           Skip to {config.sections.offerings.toLowerCase()}
         </a>
@@ -33,7 +41,7 @@ const App: React.FC = () => {
           <main className="safi-main" id="top">
             <section className="safi-hero">
               <div className="safi-hero-copy">
-                <p className="safi-kicker">{config.subtitle}</p>
+                <p className="safi-kicker">{config.brandName || config.subtitle}</p>
                 <h1>{config.displayName}</h1>
                 <p className="safi-intro">{config.intro}</p>
                 <a className="safi-action" href={config.primaryAction.href}>
@@ -77,6 +85,7 @@ const App: React.FC = () => {
                 </dl>
               )}
             </section>
+            <ServiceOrder />
             <ShopDesk />
           </main>
           <aside className="safi-branding">
@@ -86,6 +95,7 @@ const App: React.FC = () => {
         <p className="safi-colophon">Template UI by Lotus AI Works Inc.</p>
         <AuthDialog />
       </div>
+      </ConsentGate>
       </AuthProvider>
     </BrandingProvider>
   )

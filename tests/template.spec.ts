@@ -71,14 +71,25 @@ test('rejects invalid configuration', async ({ page }) => {
   await expect(page.locator('a[href^="javascript:"]')).toHaveCount(0)
 })
 
-test('navigation works', async ({ page }) => {
+async function openDefaultSite(page: import('@playwright/test').Page) {
   await page.goto('/')
+  const allow = page.getByRole('button', { name: 'Allow analytics' })
+  const banner = page.getByText('This is a template UI')
+  await Promise.race([
+    allow.waitFor({ state: 'visible' }),
+    banner.waitFor({ state: 'visible' }),
+  ])
+  if (await allow.isVisible()) await allow.click()
+}
+
+test('navigation works', async ({ page }) => {
+  await openDefaultSite(page)
   await expect(page.getByText('This is a template UI')).toBeVisible()
   await expect(page.getByText('Lotus AI Works Inc.').first()).toBeVisible()
-  await page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: 'Menu' }).click()
+  await page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: 'Offer' }).click()
   await expect(page).toHaveURL(/#offerings/)
   await expect(page.locator('#offerings')).toBeVisible()
-  await expect(page.getByRole('heading', { name: 'House espresso' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Your own cloud comes first' })).toBeVisible()
 })
 
 test('refresh preserves config', async ({ page }) => {
@@ -118,7 +129,7 @@ test('deep link works', async ({ page }) => {
 })
 
 test('responsive layout - mobile', async ({ page }) => {
-  await page.goto('/')
+  await openDefaultSite(page)
   // Set viewport to mobile width
   await page.setViewportSize({ width: 375, height: 667 })
   await expect(page.locator('h1')).toBeVisible()
@@ -129,7 +140,7 @@ test('responsive layout - mobile', async ({ page }) => {
 })
 
 test('responsive layout - desktop', async ({ page }) => {
-  await page.goto('/')
+  await openDefaultSite(page)
   await page.setViewportSize({ width: 1440, height: 900 })
   await expect(page.locator('h1')).toBeVisible()
   await expect(page.locator('.safi-workspace-placeholder')).toBeVisible()

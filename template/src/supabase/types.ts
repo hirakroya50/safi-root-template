@@ -1,4 +1,4 @@
-export type Role = 'admin' | 'manager' | 'member'
+export type Role = 'owner' | 'manager' | 'customer'
 export type PaymentStatus = 'unpaid' | 'paid' | 'refunded'
 export type DeliveryStatus = 'pending' | 'preparing' | 'out_for_delivery' | 'delivered' | 'cancelled'
 
@@ -46,5 +46,5 @@ export const deliveryStatuses: DeliveryStatus[] = [
 ]
 
 export function canManage(role: Role | undefined): boolean {
-  return role === 'admin' || role === 'manager'
+  return role === 'owner' || role === 'manager'
 }

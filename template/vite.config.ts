@@ -9,6 +9,7 @@ import react from '@vitejs/plugin-react'
 const templateRoot = path.dirname(fileURLToPath(import.meta.url))
 import { defaultConfig, normalizeConfig, type InstanceConfig } from './src/config.ts'
 import { createAuthSignupHandler } from './src/server/auth-signup.ts'
+import { createSafiCommerceHandler } from './src/server/safi-commerce.ts'
 import { createChatService, type ChatService } from './src/server/chat.ts'
 import { createOpenRouterModel } from './src/server/llm.ts'
 
@@ -85,6 +86,35 @@ async function readRaw(req: IncomingMessage): Promise<string | 'too_large'> {
   return Buffer.concat(chunks).toString('utf8')
 }
 
+function configForRequest(req: IncomingMessage, env: Record<string, string>): InstanceConfig {
+  if (env.SAFI_CONFIG_PATH) {
+    return normalizeConfig(JSON.parse(fs.readFileSync(path.resolve(env.SAFI_CONFIG_PATH), 'utf8')))
+  }
+  const referer = req.headers.referer
+  const host = req.headers.host
+  if (!referer || !host) return loadDefaultExample()
+  let name = ''
+  try {
+    const url = new URL(referer)
+    if (url.host !== host) return loadDefaultExample()
+    name = url.searchParams.get('example') ?? 'lotus-atelier'
+  } catch {
+    return loadDefaultExample()
+  }
+  if (!/^[a-z0-9-]+$/.test(name)) return loadDefaultExample()
+  const file = path.resolve(examplesDir, `${name}.json`)
+  if (!file.startsWith(`${examplesDir}${path.sep}`) || !fs.existsSync(file)) {
+    return loadDefaultExample()
+  }
+  return normalizeConfig(JSON.parse(fs.readFileSync(file, 'utf8')))
+}
+
+function loadDefaultExample(): InstanceConfig {
+  const file = path.resolve(examplesDir, 'lotus-atelier.json')
+  if (!fs.existsSync(file)) return defaultConfig
+  return normalizeConfig(JSON.parse(fs.readFileSync(file, 'utf8')))
+}
+
 function lotusChat(env: Record<string, string>): Plugin {
   let service: ChatService | undefined
 
@@ -111,27 +141,6 @@ function lotusChat(env: Record<string, string>): Plugin {
       },
     })
     return service
-  }
-
-  const configFor = (req: IncomingMessage): InstanceConfig => {
-    if (env.SAFI_CONFIG_PATH) {
-      return normalizeConfig(JSON.parse(fs.readFileSync(path.resolve(env.SAFI_CONFIG_PATH), 'utf8')))
-    }
-    const referer = req.headers.referer
-    const host = req.headers.host
-    if (!referer || !host) return defaultConfig
-    let name = ''
-    try {
-      const url = new URL(referer)
-      if (url.host !== host) return defaultConfig
-      name = url.searchParams.get('example') ?? ''
-    } catch {
-      return defaultConfig
-    }
-    if (!/^[a-z0-9-]+$/.test(name)) return defaultConfig
-    const file = path.resolve(examplesDir, `${name}.json`)
-    if (!file.startsWith(`${examplesDir}${path.sep}`) || !fs.existsSync(file)) return defaultConfig
-    return normalizeConfig(JSON.parse(fs.readFileSync(file, 'utf8')))
   }
 
   const handle: Plugin['configureServer'] = (server) => {
@@ -176,7 +185,7 @@ function lotusChat(env: Record<string, string>): Plugin {
         const result = await chat().handle({
           body,
           visitor: req.socket.remoteAddress || 'unknown',
-          config: configFor(req),
+          config: configForRequest(req, env),
         })
         sendJson(res, result.status, result.body, result.headers)
       } catch {
@@ -192,6 +201,37 @@ function lotusChat(env: Record<string, string>): Plugin {
     name: 'lotus-chat',
     configureServer: handle,
     configurePreviewServer: handle,
+  }
+}
+
+function safiCommerce(env: Record<string, string>): Plugin {
+  const handle = createSafiCommerceHandler({
+    stripeKey: env.STRIPE_SECRET_KEY ?? '',
+    configFor: (req) => configForRequest(req, env),
+  })
+  const attach: Plugin['configureServer'] = (server) => {
+    server.middlewares.use(async (req, res, next) => {
+      const pathname = (req.url ?? '').split('?')[0]
+      if (
+        pathname !== '/api/record_consent' &&
+        pathname !== '/api/collect' &&
+        pathname !== '/api/start_order' &&
+        pathname !== '/api/confirm_checkout'
+      ) {
+        next()
+        return
+      }
+      try {
+        await handle(req, res)
+      } catch {
+        sendJson(res, 503, { error: 'Commerce API unavailable.' })
+      }
+    })
+  }
+  return {
+    name: 'safi-commerce',
+    configureServer: attach,
+    configurePreviewServer: attach,
   }
 }
 
@@ -221,7 +261,7 @@ function authSignup(env: Record<string, string>): Plugin {
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
   return {
-    plugins: [react(), serveExamples(), bundleExamples(), lotusChat(env), authSignup(env)],
+    plugins: [react(), serveExamples(), bundleExamples(), lotusChat(env), safiCommerce(env), authSignup(env)],
     base: './',
     server: {
       port: 5173,

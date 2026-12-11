@@ -16,7 +16,9 @@ export const Workspace: React.FC = () => {
           <ul className="safi-offering-list">
             {config.offerings.map((offering) => (
               <li className="safi-offering" key={`${offering.title}-${offering.meta ?? ''}`}>
-                {offering.meta ? <p className="safi-meta">{offering.meta}</p> : null}
+                {offering.meta && !/^[a-z0-9]+(?:-[a-z0-9]+)+$/.test(offering.meta) ? (
+                  <p className="safi-meta">{offering.meta}</p>
+                ) : null}
                 <h3>{offering.title}</h3>
                 <p className="safi-offering-detail">{offering.detail}</p>
               </li>

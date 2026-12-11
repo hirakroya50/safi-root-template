@@ -4,14 +4,16 @@ import App from './App'
 import './styles/globals.css'
 
 async function loadExample() {
-  const example = new URLSearchParams(window.location.search).get('example')
-  if (!example || !/^[a-z0-9-]+$/.test(example)) return
+  const win = window as Window & { __SAFI_CONFIG__?: unknown }
+  if (win.__SAFI_CONFIG__ !== undefined) return
+  const requested = new URLSearchParams(window.location.search).get('example')
+  const example = requested && /^[a-z0-9-]+$/.test(requested) ? requested : 'lotus-atelier'
   try {
     const response = await fetch(`/examples/${example}.json`, { cache: 'no-store' })
     if (!response.ok) return
     const kind = response.headers.get('content-type') ?? ''
     if (!kind.includes('json')) return
-    ;(window as Window & { __SAFI_CONFIG__?: unknown }).__SAFI_CONFIG__ = await response.json()
+    win.__SAFI_CONFIG__ = await response.json()
   } catch {
     /* keep default sample when the example file is missing or misrouted */
   }
